@@ -46,6 +46,15 @@ Para probar en local contra la base de datos real, mira `.env.example` (usa `ver
 
 Cada `git push` a `main` vuelve a publicar la app automáticamente.
 
+### Una app por familia
+
+Cada familia tiene su propio proyecto de Vercel y su propia base de datos, todos desde este mismo repo.
+(Los enlaces de cada familia no se apuntan aquí a propósito: las listas se pueden ver sin PIN.)
+
+Para añadir otra: **Add New › Project**, importa este repo con otro nombre, añade la variable
+`VITE_FAMILY_NAME` (p. ej. `Familia Pérez`, sale en la portada), añade **Neon** (Frankfurt, plan Free,
+sin Managed Better Auth, prefijo `DATABASE`) y despliega. Un `git push` actualiza todas a la vez.
+
 ## Estructura
 
 - `src/`: la app (pantallas, componentes, animaciones en `motion.css`).
