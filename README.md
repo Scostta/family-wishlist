@@ -1,25 +1,25 @@
 # Amigo invisible · Wishlist familiar
 
 Mini app en React (Vite) para que cada familiar apunte qué le gustaría de regalo y vea las listas de los demás.
-Diseño: «Noche de regalos».
+Diseño: «Noche de regalos». Se publica en **Vercel**, con una base de datos **Neon** (Postgres), ambas gratis.
 
 ## Pantallas
 
-- **Entrada**: escribes tu nombre. Si ya existes te sugiere tu nombre; si no, te añade a la familia.
-- **Tu lista**: añades deseos y con el lápiz pones detalles (talla, color…) y un enlace. Abajo ves a la familia y cuántos tienen lista.
-- **Lista de un familiar**: lo que ha pedido esa persona, con botón a la tienda.
+- **Entrada**: tocas tu nombre (o lo escribes si eres nuevo) y pones tu PIN. Si ya entraste en ese móvil, te pregunta «¿Eres …?».
+- **Tu lista**: añades deseos y con el lápiz pones detalles (talla, color…) y un enlace. «Mantén para borrar» para quitarlos.
+- **Lista de un familiar**: se abre su regalo y ves lo que ha pedido, con botón a la tienda.
 
 ## PIN
 
-Cada persona elige un **PIN de 4 cifras** la primera vez que entra. Después la app recuerda la sesión en ese móvil, y desde otro móvil hay que volver a poner el PIN.
+Cada persona elige un **PIN de 4 cifras** la primera vez que entra. La app recuerda la sesión en ese móvil.
 
-- Todo el mundo puede **ver** todas las listas, pero solo puedes **cambiar la tuya**. Lo comprueba Supabase, no solo la app.
-- Tras 5 PIN incorrectos seguidos, ese nombre queda bloqueado 10 minutos.
-- **Si alguien olvida su PIN:** en Supabase › SQL Editor ejecuta (cambiando el nombre):
+- Todo el mundo puede **ver** todas las listas, pero solo puedes **cambiar la tuya**. Lo comprueba el servidor (`api/`), no solo la app.
+- El PIN se guarda cifrado (bcrypt). Tras 5 PIN incorrectos seguidos, ese nombre queda bloqueado 10 minutos.
+- **Si alguien olvida su PIN:** en Vercel › Storage › tu base de datos › *Open in Neon* › SQL Editor, ejecuta (cambiando el nombre):
 
   ```sql
-  update public.members set pin_hash = null, failed_attempts = 0, locked_until = null where name = 'Tío Paco';
-  delete from public.sessions where member_id = (select id from public.members where name = 'Tío Paco');
+  update members set pin_hash = null, failed_attempts = 0, locked_until = null where name = 'Tío Paco';
+  delete from sessions where member_id = (select id from members where name = 'Tío Paco');
   ```
 
   La próxima vez que entre elegirá uno nuevo. Su lista no se borra.
@@ -33,21 +33,21 @@ npm install
 npm run dev
 ```
 
-Sin configurar nada funciona en **modo de prueba**: los datos solo se guardan en tu navegador.
+Funciona en **modo de prueba**: los datos solo se guardan en tu navegador. El aviso amarillo de arriba permite cargar una familia de prueba o vaciarlo todo.
 
-## Compartirla con la familia (Supabase, gratis)
+Para probar en local contra la base de datos real, mira `.env.example` (usa `vercel dev`).
 
-1. Crea un proyecto en [supabase.com](https://supabase.com).
-2. En **SQL Editor**, pega y ejecuta `supabase/schema.sql`.
-3. En **Project Settings → API**, copia la *Project URL* y la *anon public key*.
-4. Copia `.env.example` como `.env.local` y pega ahí esos dos valores.
-5. `npm run dev`: el aviso amarillo de «Modo de prueba» desaparece.
+## Publicarla (Vercel + Neon)
 
-## Publicarla
+1. En Vercel, **Add New › Project** e importa este repositorio (detecta Vite solo).
+2. En el proyecto, **Storage › Create Database › Neon** y conéctala al proyecto. Eso crea la variable `DATABASE_URL`.
+3. Vuelve a desplegar (*Deployments › Redeploy*). Las tablas se crean solas la primera vez que alguien entra.
+4. Comparte la URL `…vercel.app` por el grupo de la familia.
 
-Sube el repo a GitHub e impórtalo en [Vercel](https://vercel.com) o Netlify (build: `npm run build`, carpeta `dist`).
-Añade `VITE_SUPABASE_URL` y `VITE_SUPABASE_ANON_KEY` como variables de entorno y comparte el enlace por el grupo de la familia.
+Cada `git push` a `main` vuelve a publicar la app automáticamente.
 
-> Cualquiera con el enlace puede **ver** las listas (no editarlas). No lo publiques en abierto.
->
-> Si ya habías ejecutado una versión anterior de `supabase/schema.sql`, vuelve a ejecutarlo: actualiza las tablas sin borrar datos.
+## Estructura
+
+- `src/`: la app (pantallas, componentes, animaciones en `motion.css`).
+- `api/`: funciones de servidor de Vercel (`family`, `enter`, `wishes`) que hablan con la base de datos.
+- `src/lib/store.js`: elige entre la API (web publicada) y el modo de prueba (localStorage).

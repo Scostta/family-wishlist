@@ -1,20 +1,19 @@
-import { createClient } from '@supabase/supabase-js';
-
 /*
  * Dos almacenes con la misma interfaz y las mismas reglas:
- *  - Supabase: datos compartidos por toda la familia (lo que quieres en producción).
- *    Las reglas (PIN, sesiones, solo tocar tu lista) las impone la base de datos: supabase/schema.sql.
+ *  - API (/api en Vercel + base de datos Neon): datos compartidos por toda la familia.
+ *    Las reglas (PIN, sesiones, solo tocar tu lista) las impone el servidor: carpeta api/.
  *  - Local: datos en localStorage, para probar la app sin configurar nada.
  *
- * Los errores llevan un `code`: 'pin' | 'locked' | 'pin_format' | 'name' | 'session' | 'forbidden' | 'invalid'.
+ * En la web publicada se usa la API; con `npm run dev`, el modo local
+ * (salvo que pongas VITE_USE_API=true y arranques con `vercel dev`).
+ *
+ * Los errores llevan un `code`: 'pin' | 'locked' | 'pin_format' | 'name' | 'full' | 'session' | 'forbidden' | 'invalid'.
  */
 
-const url = import.meta.env.VITE_SUPABASE_URL;
-const key = import.meta.env.VITE_SUPABASE_ANON_KEY;
+const useApiFlag = import.meta.env.VITE_USE_API;
+export const isShared = useApiFlag ? useApiFlag === 'true' : import.meta.env.PROD;
 
-export const isShared = Boolean(url && key);
-
-export const store = isShared ? createSupabaseStore(url, key) : createLocalStore();
+export const store = isShared ? createApiStore() : createLocalStore();
 
 function failure(code) {
   const e = new Error(code);
@@ -22,8 +21,7 @@ function failure(code) {
   return e;
 }
 
-function createSupabaseStore(url, key) {
-  const sb = createClient(url, key);
+function createApiStore() {
   const fromWish = (r) => ({
     id: r.id,
     memberId: r.member_id,
@@ -33,37 +31,44 @@ function createSupabaseStore(url, key) {
     createdAt: r.created_at,
   });
   const fromMember = (r) => ({ id: r.id, name: r.name, createdAt: r.created_at, hasPin: Boolean(r.has_pin) });
-  const check = ({ data, error }) => {
-    if (error) throw error;
-    return data;
-  };
-  const rpc = async (fn, args) => {
-    const data = check(await sb.rpc(fn, args));
-    if (data?.error) throw failure(data.error);
+
+  const call = async (path, { method = 'GET', token, body } = {}) => {
+    let res;
+    try {
+      res = await fetch(`/api/${path}`, {
+        method,
+        headers: {
+          ...(body ? { 'Content-Type': 'application/json' } : {}),
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
+        body: body ? JSON.stringify(body) : undefined,
+      });
+    } catch {
+      throw failure('network');
+    }
+    const data = await res.json().catch(() => null);
+    if (!res.ok || !data) throw failure(data?.error ?? 'server');
     return data;
   };
 
   return {
     async fetchAll() {
-      const [m, w] = await Promise.all([
-        sb.from('members').select('id,name,created_at,has_pin').order('created_at'),
-        sb.from('wishes').select('*').order('created_at'),
-      ]);
-      return { members: check(m).map(fromMember), wishes: check(w).map(fromWish) };
+      const data = await call('family');
+      return { members: data.members.map(fromMember), wishes: data.wishes.map(fromWish) };
     },
     async enter(name, pin) {
-      const data = await rpc('enter_family', { p_name: name, p_pin: pin });
+      const data = await call('enter', { method: 'POST', body: { name, pin } });
       return { member: fromMember(data.member), token: data.token };
     },
     async addWish(token, title) {
-      const data = await rpc('add_wish', { p_token: token, p_title: title });
+      const data = await call('wishes', { method: 'POST', token, body: { title } });
       return fromWish(data.wish);
     },
     async updateWish(token, id, { title, note, url }) {
-      await rpc('update_wish', { p_token: token, p_id: id, p_title: title, p_note: note, p_url: url });
+      await call('wishes', { method: 'PATCH', token, body: { id, title, note, url } });
     },
     async deleteWish(token, id) {
-      await rpc('delete_wish', { p_token: token, p_id: id });
+      await call(`wishes?id=${encodeURIComponent(id)}`, { method: 'DELETE', token });
     },
   };
 }

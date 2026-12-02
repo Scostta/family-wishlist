@@ -13,6 +13,7 @@ const ERRORS = {
   locked: 'Demasiados intentos. Espera 10 minutos y vuelve a probar.',
   pin_format: 'El PIN son 4 números.',
   name: 'El nombre tiene que tener entre 2 y 40 letras.',
+  full: 'La familia ya está completa. Habla con quien organiza.',
 };
 
 export function Entrada() {

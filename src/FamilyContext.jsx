@@ -124,7 +124,7 @@ export function FamilyProvider({ children }) {
       addWish: (title) => mutate(() => store.addWish(token, title.trim())),
       updateWish: (id, patch) => mutate(() => store.updateWish(token, id, patch)),
       deleteWish: (id) => mutate(() => store.deleteWish(token, id)),
-      // Solo existen en modo local (store.replaceAll no está en Supabase).
+      // Solo existen en modo local (la API no tiene replaceAll).
       loadDemo: store.replaceAll
         ? async () => {
             const { demoData } = await import('./lib/demo.js');
