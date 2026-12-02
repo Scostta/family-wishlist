@@ -581,6 +581,41 @@
   transition: transform 0.15s ease;
 }
 
+/* ---------- Borrar desde la lista ---------- */
+
+.dialog-backdrop {
+  animation: fade 0.18s ease;
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
+}
+
+.dialog {
+  animation: dialog-in 0.32s var(--spring) both;
+}
+
+@keyframes dialog-in {
+  from {
+    opacity: 0;
+    transform: scale(0.9) translateY(12px);
+  }
+}
+
+.dialog__icon {
+  animation: wiggle 0.6s ease 0.25s;
+}
+
+.wish.is-leaving {
+  pointer-events: none;
+  animation: wish-leave 0.35s var(--ease-out) forwards;
+}
+
+@keyframes wish-leave {
+  to {
+    opacity: 0;
+    transform: translateX(40px) scale(0.96);
+  }
+}
+
 /* ---------- Avisos ---------- */
 
 .toast {

@@ -1,7 +1,8 @@
 import { useRef, useState } from 'react';
 import { useFamily } from '../FamilyContext.jsx';
 import { EmptyGift, Gift } from '../components/Gift.jsx';
-import { External, Pencil, Plus, Share } from '../components/icons.jsx';
+import { ConfirmDialog } from '../components/ConfirmDialog.jsx';
+import { External, Pencil, Plus, Share, Trash } from '../components/icons.jsx';
 import { SplitText, useConfetti, useCountUp } from '../components/motion.jsx';
 import { WishSheet } from '../components/WishSheet.jsx';
 import { hostname, plural, seasonLabel } from '../lib/text.js';
@@ -12,6 +13,8 @@ export function Lista() {
   const [draft, setDraft] = useState('');
   const [adding, setAdding] = useState(false);
   const [editing, setEditing] = useState(null);
+  const [deleting, setDeleting] = useState(null); // deseo pendiente de confirmar
+  const [leaving, setLeaving] = useState(() => new Set()); // deseos que se están borrando (animación de salida)
   const [copied, setCopied] = useState(false);
   const [confetti, fireConfetti] = useConfetti();
 
@@ -35,6 +38,24 @@ export function Lista() {
       fireConfetti();
     } finally {
       setAdding(false);
+    }
+  };
+
+  // Cerramos el modal en el acto y el deseo se desvanece mientras se borra.
+  // Si el servidor falla, vuelve a aparecer (y sale el aviso de error).
+  const confirmDelete = async () => {
+    const wish = deleting;
+    setDeleting(null);
+    setLeaving((s) => new Set(s).add(wish.id));
+    try {
+      await deleteWish(wish.id);
+      document.getElementById('deseo')?.focus({ preventScroll: true });
+    } catch {
+      setLeaving((s) => {
+        const next = new Set(s);
+        next.delete(wish.id);
+        return next;
+      });
     }
   };
 
@@ -85,7 +106,7 @@ export function Lista() {
           {me.wishes.map((w, i) => (
             <li
               key={w.id}
-              className={`card wish${initialIds.current.has(w.id) ? '' : ' is-new'}`}
+              className={`card wish${initialIds.current.has(w.id) ? '' : ' is-new'}${leaving.has(w.id) ? ' is-leaving' : ''}`}
               style={initialIds.current.has(w.id) ? { animationDelay: `${300 + i * 70}ms` } : undefined}
             >
               <div className="wish__text">
@@ -98,9 +119,19 @@ export function Lista() {
                   </a>
                 )}
               </div>
-              <button type="button" className="icon-btn wish__edit" aria-label={`Editar ${w.title}`} onClick={() => setEditing(w)}>
-                <Pencil />
-              </button>
+              <div className="wish__actions">
+                <button type="button" className="icon-btn" aria-label={`Editar ${w.title}`} onClick={() => setEditing(w)}>
+                  <Pencil />
+                </button>
+                <button
+                  type="button"
+                  className="icon-btn icon-btn--danger"
+                  aria-label={`Borrar ${w.title}`}
+                  onClick={() => setDeleting(w)}
+                >
+                  <Trash />
+                </button>
+              </div>
             </li>
           ))}
           <li style={{ animationDelay: `${300 + initialIds.current.size * 70}ms` }}>
@@ -174,6 +205,15 @@ export function Lista() {
           </div>
         </div>
       </div>
+
+      {deleting && (
+        <ConfirmDialog
+          title="¿Borrar este deseo?"
+          message={`«${deleting.title}» desaparecerá de tu lista. No se puede deshacer.`}
+          onConfirm={confirmDelete}
+          onCancel={() => setDeleting(null)}
+        />
+      )}
 
       {editing && (
         <WishSheet

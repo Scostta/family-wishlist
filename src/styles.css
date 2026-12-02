@@ -683,9 +683,15 @@ button:focus-visible {
   overflow-wrap: anywhere;
 }
 
-.wish__edit {
-  margin-top: -8px;
-  margin-bottom: -8px;
+.wish__actions {
+  flex: none;
+  display: flex;
+  margin: -8px -4px -8px 0;
+}
+
+.icon-btn--danger:hover {
+  background: #fde8e6;
+  color: #b3261e;
 }
 
 .link-chip {
@@ -1115,6 +1121,96 @@ button:focus-visible {
     animation: none !important;
     transition: none !important;
   }
+}
+
+/* ---------- Modal de confirmación ---------- */
+
+.dialog-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 25;
+  padding: 20px;
+  background: rgba(10, 6, 30, 0.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.dialog {
+  width: 100%;
+  max-width: 360px;
+  padding: 26px 22px 22px;
+  border-radius: 28px;
+  background: var(--cream);
+  color: var(--ink);
+  box-shadow: 0 30px 80px rgba(6, 3, 24, 0.5);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 10px;
+}
+
+.dialog__icon {
+  width: 56px;
+  height: 56px;
+  margin-bottom: 4px;
+  border-radius: 50%;
+  background: #fde8e6;
+  color: #b3261e;
+  display: grid;
+  place-items: center;
+}
+
+.dialog__title {
+  margin: 0;
+  font-size: 24px;
+  line-height: 1.15;
+}
+
+.dialog__message {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+.dialog__actions {
+  width: 100%;
+  margin-top: 10px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.dialog__actions .btn {
+  height: 52px;
+  padding: 0 12px;
+  border-radius: 16px;
+  font-size: 16px;
+}
+
+.dialog button:focus-visible {
+  outline-color: #5a86f0;
+}
+
+.btn--ghost {
+  background: var(--lilac-bg);
+  color: var(--plum);
+}
+
+.btn--ghost:hover:not(:disabled) {
+  background: #e2d9ff;
+}
+
+.btn--red {
+  background: #b3261e;
+  color: #fff;
+}
+
+.btn--red:hover:not(:disabled) {
+  background: #9c1f18;
 }
 
 /* ---------- Estados ---------- */
