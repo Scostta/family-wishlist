@@ -48,3 +48,14 @@ export function hostname(url) {
 export function christmasYear(d = new Date()) {
   return d.getMonth() === 0 ? d.getFullYear() - 1 : d.getFullYear();
 }
+
+/**
+ * Nombre de la familia de este despliegue (variable VITE_FAMILY_NAME en Vercel), p. ej. "Familia Sans".
+ * Sirve para no confundir los enlaces cuando hay una copia de la app por familia. Vacío = no se muestra.
+ */
+export const FAMILY_NAME = (import.meta.env.VITE_FAMILY_NAME ?? '').trim();
+
+/** "Familia Sans · Navidad 2026", o solo "Navidad 2026" si no hay nombre. */
+export function seasonLabel() {
+  return FAMILY_NAME ? `${FAMILY_NAME} · Navidad ${christmasYear()}` : `Navidad ${christmasYear()}`;
+}

@@ -4,7 +4,7 @@ import { EmptyGift, Gift } from '../components/Gift.jsx';
 import { External, Pencil, Plus, Share } from '../components/icons.jsx';
 import { SplitText, useConfetti, useCountUp } from '../components/motion.jsx';
 import { WishSheet } from '../components/WishSheet.jsx';
-import { christmasYear, hostname, plural } from '../lib/text.js';
+import { hostname, plural, seasonLabel } from '../lib/text.js';
 import { go } from '../lib/route.js';
 
 export function Lista() {
@@ -60,7 +60,7 @@ export function Lista() {
       <header className="lista__head">
         <Gift w={58} h={56} color={me.colorIndex} style={{ marginTop: 14 }} />
         <div className="lista__hello">
-          <span className="lista__kicker">Navidad {christmasYear()}</span>
+          <span className="lista__kicker">{seasonLabel()}</span>
           <SplitText as="h1" className="serif lista__title" text={`Hola, ${me.name}`} delay={200} step={30} />
         </div>
         <button

@@ -5,7 +5,7 @@ import { ArrowLeft, ArrowRight } from '../components/icons.jsx';
 import { PinInput } from '../components/PinInput.jsx';
 import { SplitText } from '../components/motion.jsx';
 import { paletteFor } from '../lib/palette.js';
-import { christmasYear, cleanName, fold, initials } from '../lib/text.js';
+import { cleanName, fold, initials, seasonLabel } from '../lib/text.js';
 import { go } from '../lib/route.js';
 
 const ERRORS = {
@@ -36,7 +36,7 @@ export function Entrada() {
       <div className="entrada__glow" aria-hidden="true" />
 
       <header className="entrada__head">
-        <span className="pill">Navidad {christmasYear()}</span>
+        <span className="pill">{seasonLabel()}</span>
         <SplitText as="h1" className="serif entrada__title" text="Amigo invisible" delay={150} step={45} />
         <p className="entrada__lead">Cada familiar es un regalo. Ábrelo y descubre qué le hace ilusión.</p>
       </header>
